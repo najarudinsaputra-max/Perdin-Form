@@ -655,6 +655,11 @@
     .hero-plane { flex: 1; max-width: 260px; height: 60px; }
     #session-info::before { content: " \2022 "; }
 
+    /* SINKRONISASI */
+    .icon-btn.syncing { animation: spin 0.8s linear infinite; }
+    .icon-btn.sync-error { color: #b91c1c; border-color: #fecaca; }
+    #sync-status:not(:empty)::before { content: " \2022 "; }
+
     /* PANEL PENCARIAN */
     .search-panel { display: block; padding: 14px 22px 18px; }
     .sp-top { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin-bottom: 14px; }
@@ -774,6 +779,7 @@
       <div class="nav-actions">
         <label class="nav-search"><span class="nav-search-ico">&#8981;</span><input type="text" id="nav-search" placeholder="Cari kota / nama..." /></label>
         <button type="button" class="icon-btn" id="btn-reset-filter" title="Reset filter">&#8634;</button>
+        <button type="button" class="icon-btn" id="btn-sync" title="Sinkronkan data">&#10227;</button>
         <button type="button" class="icon-btn" id="btn-logout" title="Keluar">&#9099;</button>
       </div>
     </header>
@@ -786,7 +792,7 @@
     <section id="page-radar" style="display:flex; flex-direction:column; gap:16px;">
       <div class="hero-row">
         <div>
-          <div class="hero-date"><span id="today-label"></span><span id="session-info"></span></div>
+          <div class="hero-date"><span id="today-label"></span><span id="session-info"></span><span id="sync-status"></span></div>
           <div class="hero-title">RESERVE YOUR JOURNEY</div>
         </div>
         <svg class="hero-plane" viewBox="0 0 240 70" fill="none" stroke="#7aa3d4" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1081,6 +1087,8 @@
 
     // State
     let currentToken = null;
+    let syncTimer = null, syncing = false, lastSyncAt = null;
+    const SYNC_INTERVAL_MS = 30000; // sinkron otomatis tiap 30 detik
     let currentSession = null;
     let requests = [];
     let users = [];
@@ -1206,6 +1214,7 @@
     }
 
     function doLogoutUI() {
+      stopAutoSync();
       currentSession = null; currentToken = null; clearSession();
       document.getElementById("app-frame").classList.add("hidden");
       document.getElementById("login-view").classList.remove("hidden");
@@ -1231,6 +1240,7 @@
         document.getElementById("f-email").value = currentSession.email || "";
       }
       loadData();
+      startAutoSync();
     }
 
     async function loadData() {
@@ -1245,6 +1255,7 @@
         requests = r.requests || [];
         users = r.users || [];
         renderAll();
+        markSynced();
       } catch (err) { showToast(err.message); }
     }
 
@@ -1832,6 +1843,67 @@
     document.getElementById("btn-logout").addEventListener("click", async () => {
       if (!IS_PREVIEW && currentToken) { try { await api("logout"); } catch (e) {} }
       doLogoutUI();
+    });
+
+    // SINKRONISASI OTOMATIS
+    function pad2(n) { return String(n).padStart(2, "0"); }
+    function fmtTime(d) { return `${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`; }
+
+    function updateSyncUI(state) {
+      const btn = document.getElementById("btn-sync");
+      const txt = document.getElementById("sync-status");
+      btn.classList.toggle("syncing", state === "loading");
+      btn.classList.toggle("sync-error", state === "error");
+      if (state === "error") txt.textContent = "Gagal sinkron";
+      else if (lastSyncAt) txt.textContent = "Sinkron " + fmtTime(lastSyncAt);
+      btn.title = lastSyncAt ? "Sinkronkan data (terakhir " + fmtTime(lastSyncAt) + ")" : "Sinkronkan data";
+    }
+
+    function markSynced() { lastSyncAt = new Date(); updateSyncUI("ok"); }
+
+    async function syncData(manual) {
+      if (IS_PREVIEW || !currentSession || syncing) return;
+      if (!manual && (document.hidden || document.querySelector(".modal-backdrop.open"))) return;
+      syncing = true;
+      updateSyncUI("loading");
+      try {
+        const r = await api("getData");
+        const nextReq = r.requests || [];
+        const nextUsers = r.users || [];
+        const changed = JSON.stringify(nextReq) !== JSON.stringify(requests) || JSON.stringify(nextUsers) !== JSON.stringify(users);
+        requests = nextReq;
+        users = nextUsers;
+        if (changed) renderAll();
+        markSynced();
+        if (manual) showToast(changed ? "Data diperbarui." : "Data sudah yang terbaru.");
+        else if (changed) showToast("Ada data baru, tampilan diperbarui.");
+      } catch (err) {
+        updateSyncUI("error");
+        if (manual) showToast(err.message);
+      } finally {
+        syncing = false;
+      }
+    }
+
+    function startAutoSync() {
+      stopAutoSync();
+      if (IS_PREVIEW) return;
+      syncTimer = setInterval(() => syncData(false), SYNC_INTERVAL_MS);
+    }
+    function stopAutoSync() {
+      if (syncTimer) { clearInterval(syncTimer); syncTimer = null; }
+    }
+
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) syncData(false); });
+    window.addEventListener("online", () => syncData(false));
+    document.getElementById("btn-sync").addEventListener("click", () => {
+      if (IS_PREVIEW) {
+        loadData();
+        markSynced();
+        showToast("Data diperbarui (mode preview).");
+        return;
+      }
+      syncData(true);
     });
 
     // NAVIGATION & FILTERS
