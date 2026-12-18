@@ -1,0 +1,1697 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Perdin Radar FBI — Smart Travel Planner</title>
+  <link id="pwa-manifest" rel="manifest" />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-page: linear-gradient(135deg, #dcebfa 0%, #eaf3fc 50%, #e1ecf9 100%);
+      --frame-bg: #f6f9fc;
+      --surface: #ffffff;
+      --surface-soft: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #5b8ec9;
+      --primary-hover: #4678b2;
+      --dark: #111827;
+      --success-bg: #dcfce7;
+      --success-text: #166534;
+      --warn-bg: #fef3c7;
+      --warn-text: #92400e;
+      --danger-bg: #fee2e2;
+      --danger-text: #991b1b;
+      --radius-xl: 26px;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --shadow-frame: 0 24px 60px rgba(15, 23, 42, 0.12);
+      --shadow-card: 0 8px 24px rgba(15, 23, 42, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: var(--bg-page);
+      color: var(--text);
+      padding: 18px;
+      overflow-x: hidden;
+    }
+
+    .hidden { display: none !important; }
+
+    /* MAIN FRAME */
+    .app-frame {
+      max-width: 1240px;
+      margin: 0 auto;
+      background: var(--frame-bg);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-frame);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      padding: 20px 26px 32px;
+      min-height: calc(100vh - 36px);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* TOP NAVIGATION */
+    .top-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--dark);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: 0.04em;
+    }
+
+    .brand-name { font-size: 15px; font-weight: 800; letter-spacing: 0.02em; }
+    .brand-sub { font-size: 11px; color: var(--muted); }
+
+    .pill-nav {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--surface);
+      padding: 5px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-card);
+    }
+
+    .pill-nav button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: 0.18s ease;
+    }
+
+    .pill-nav button:hover { color: var(--text); }
+    .pill-nav button.active {
+      background: var(--dark);
+      color: #fff;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      font-size: 14px;
+      box-shadow: var(--shadow-card);
+      transition: 0.18s ease;
+    }
+    .icon-btn:hover { background: var(--surface-soft); }
+
+    /* PREVIEW BANNER */
+    .preview-banner {
+      background: #fef3c7;
+      color: #78350f;
+      border: 1px solid #f59e0b;
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* HERO ROW */
+    .hero-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding: 4px 2px;
+    }
+
+    .hero-date { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    .hero-title { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; color: var(--dark); }
+
+    .mode-switch {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .mode-switch button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: 0.18s ease;
+    }
+
+    .mode-switch button.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    /* SEARCH BAR PANEL */
+    .search-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px 20px;
+      box-shadow: var(--shadow-card);
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr auto;
+      gap: 14px;
+      align-items: end;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--muted);
+      letter-spacing: 0.03em;
+    }
+
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      font-size: 13px;
+      color: var(--text);
+      outline: none;
+      transition: 0.18s ease;
+    }
+
+    .field input:focus, .field select:focus, .field textarea:focus {
+      border-color: var(--primary);
+      background: #fff;
+    }
+
+    /* BUTTONS */
+    .btn {
+      border: none;
+      border-radius: 999px;
+      padding: 10px 18px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .btn-dark { background: var(--dark); color: #fff; }
+    .btn-dark:hover { background: #1f2937; }
+
+    .btn-rekan {
+      background: var(--dark);
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.14);
+      transition: 0.18s ease;
+    }
+    .btn-rekan:hover {
+      background: var(--primary);
+      transform: translateY(-1px);
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .btn-outline:hover { background: var(--surface-soft); }
+
+    .btn-danger {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+    }
+    .btn-danger:hover { filter: brightness(0.95); }
+
+    .btn-sm { padding: 6px 12px; font-size: 12px; }
+
+    /* CATEGORY PILLS */
+    .filter-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .filter-pill {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.18s ease;
+    }
+
+    .filter-pill.active {
+      background: var(--dark);
+      color: #fff;
+      border-color: var(--dark);
+    }
+
+    /* TWO COLUMN CONTENT */
+    .content-grid {
+      display: grid;
+      grid-template-columns: 1.65fr 1fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .panel-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .panel-title {
+      font-size: 14px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--dark);
+    }
+
+    /* TICKET CARD */
+    .ticket-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .ticket-card {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: 0.18s ease;
+    }
+
+    .ticket-card:hover {
+      border-color: #cbd5e1;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
+    }
+
+    .ticket-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .ticket-body {
+      display: grid;
+      grid-template-columns: 44px 1fr 1.2fr 1fr auto;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .transport-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: #eaf3fc;
+      color: var(--primary);
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+    }
+
+    .time-main { font-size: 16px; font-weight: 800; color: var(--dark); }
+    .city-sub { font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; margin-top: 2px; }
+
+    .route-line {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .route-label { font-size: 11px; font-weight: 700; color: var(--dark); }
+    .route-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--primary);
+      font-size: 12px;
+    }
+    .route-bar::before, .route-bar::after {
+      content: "";
+      flex: 1;
+      height: 1.5px;
+      background: #cbd5e1;
+    }
+    .route-user { font-size: 11px; color: var(--muted); text-align: center; }
+
+    .ticket-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+    }
+
+    /* TIMELINE */
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      position: relative;
+      padding-left: 24px;
+    }
+
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 7px;
+      top: 6px;
+      bottom: 6px;
+      width: 2px;
+      background: #dbeafe;
+    }
+
+    .timeline-item {
+      position: relative;
+    }
+
+    .timeline-dot {
+      position: absolute;
+      left: -24px;
+      top: 2px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      font-size: 9px;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+    }
+
+    .timeline-title { font-size: 13px; font-weight: 700; color: var(--dark); }
+    .timeline-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    /* BADGES */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge-match { background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; cursor: pointer; }
+    .badge-ok { background: var(--success-bg); color: var(--success-text); }
+    .badge-warn { background: var(--warn-bg); color: var(--warn-text); }
+    .badge-cancel { background: var(--danger-bg); color: var(--danger-text); }
+
+    /* FORM GRID */
+    .grid-form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+
+    .match-alert {
+      background: #e0f2fe;
+      border: 1px solid #7dd3fc;
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-size: 13px;
+    }
+
+    .match-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .match-item {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 12px;
+    }
+
+    /* TABLE */
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 11px 12px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+    th { font-size: 11px; text-transform: uppercase; color: var(--muted); background: var(--surface-soft); }
+    tbody tr.clickable-row { cursor: pointer; transition: background 0.15s ease; }
+    tbody tr.clickable-row:hover { background: var(--surface-soft); }
+
+    .empty-state { text-align: center; padding: 36px 18px; color: var(--muted); font-size: 13px; }
+
+    /* LOGIN SCREEN */
+    .login-wrap {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: var(--bg-page);
+      display: grid;
+      place-items: center;
+      padding: 20px;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 28px;
+      box-shadow: var(--shadow-frame);
+    }
+
+    .tab-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--surface-soft);
+      padding: 4px;
+      border-radius: 999px;
+      margin: 16px 0;
+    }
+
+    .tab-switch button {
+      border: none;
+      background: transparent;
+      padding: 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .tab-switch button.active {
+      background: var(--dark);
+      color: #fff;
+    }
+
+    /* MODAL */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 2000;
+      background: rgba(15, 23, 42, 0.42);
+      backdrop-filter: blur(5px);
+      display: none;
+      place-items: center;
+      padding: 18px;
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal-card {
+      width: 100%;
+      max-width: 620px;
+      max-height: 86vh;
+      overflow-y: auto;
+      background: #fff;
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: var(--shadow-frame);
+    }
+
+    /* TOAST */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--dark);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 3000;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.22s ease;
+    }
+    .toast.show { opacity: 1; }
+
+    /* FULL PAGE BLOGGER */
+    #app-root { position: fixed; inset: 0; z-index: 2147483000; overflow-y: auto; overflow-x: hidden; background: var(--bg-page); padding: 18px; }
+    @media (max-width: 600px) { #app-root { padding: 10px; } }
+
+    /* PASSWORD EYE */
+    .pass-wrap { position: relative; display: flex; align-items: center; }
+    .field .pass-wrap input { padding-right: 44px; }
+    .eye-btn { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 34px; height: 34px; border: none; background: transparent; color: var(--muted); display: grid; place-items: center; border-radius: 50%; cursor: pointer; }
+    .eye-btn:hover { color: var(--text); background: var(--surface-soft); }
+
+    /* LOADING LOGIN */
+    .btn-login { display: flex; align-items: center; justify-content: center; gap: 8px; }
+    .btn-login:disabled { opacity: 0.85; cursor: not-allowed; }
+    .spinner { display: none; width: 16px; height: 16px; border: 2px solid rgba(255,255,255,0.35); border-top-color: #fff; border-radius: 50%; animation: spin 0.7s linear infinite; }
+    .btn-login.is-loading .spinner { display: inline-block; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* RESPONSIVE */
+    @media (max-width: 960px) {
+      .content-grid { grid-template-columns: 1fr; }
+      .search-panel { grid-template-columns: 1fr 1fr; }
+      .ticket-body { grid-template-columns: 44px 1fr 1fr; }
+      .route-line { grid-column: 1 / -1; order: 3; }
+      .ticket-actions { grid-column: 1 / -1; flex-direction: row; justify-content: space-between; align-items: center; order: 4; }
+    }
+
+    @media (max-width: 600px) {
+      body { padding: 10px; }
+      .app-frame { padding: 16px; border-radius: 20px; }
+      .search-panel { grid-template-columns: 1fr; }
+      .pill-nav { width: 100%; justify-content: space-between; overflow-x: auto; }
+    }
+  </style>
+</head>
+<body>
+  <!-- THUMBNAIL POSTINGAN BLOGGER (tersembunyi) — ganti URL_GAMBAR_THUMBNAIL_ANDA dengan link gambar sebenarnya -->
+  <div style="display:none"><img src="URL_GAMBAR_THUMBNAIL_ANDA" alt="Perdin Radar FBI" /></div>
+
+  <div id="app-root">
+  <!-- LOGIN VIEW -->
+  <section id="login-view" class="login-wrap">
+    <div class="login-card">
+      <div class="brand" style="margin-bottom:14px;">
+        <div class="brand-icon">FBI</div>
+        <div>
+          <div class="brand-name">PERDIN RADAR FBI</div>
+          <div class="brand-sub">Smart Travel Planner & Barengan</div>
+        </div>
+      </div>
+
+      <div id="login-preview-box" class="preview-banner hidden" style="margin-bottom:12px;">
+        <span><strong>Mode Preview:</strong> User: NIK <code>140412</code> / <code>edudigital</code> &bull; Admin: <code>admin</code> / <code>edudigital</code></span>
+      </div>
+
+      <div class="tab-switch">
+        <button type="button" id="tab-user-login" class="active">Login User (NIK)</button>
+        <button type="button" id="tab-admin-login">Login Admin</button>
+      </div>
+
+      <form id="form-user-login" style="display:flex; flex-direction:column; gap:12px;">
+        <div class="field">
+          <label>NIK Karyawan</label>
+          <input type="text" id="login-nik" placeholder="140412" autocomplete="username" required />
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <div class="pass-wrap">
+            <input type="password" id="login-user-pass" placeholder="Masukkan password" autocomplete="current-password" required />
+            <button type="button" class="eye-btn" data-target="login-user-pass" aria-label="Tampilkan password" title="Tampilkan password"></button>
+          </div>
+        </div>
+        <button type="submit" id="btn-user-login" class="btn btn-dark btn-login" style="margin-top:4px;"><span class="spinner"></span><span class="btn-label">Masuk sebagai User</span></button>
+      </form>
+
+      <form id="form-admin-login" class="hidden" style="display:flex; flex-direction:column; gap:12px;">
+        <div class="field">
+          <label>Email / Username Admin</label>
+          <input type="text" id="login-admin-email" placeholder="admin" autocomplete="username" required />
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <div class="pass-wrap">
+            <input type="password" id="login-admin-pass" placeholder="Masukkan password" autocomplete="current-password" required />
+            <button type="button" class="eye-btn" data-target="login-admin-pass" aria-label="Tampilkan password" title="Tampilkan password"></button>
+          </div>
+        </div>
+        <button type="submit" id="btn-admin-login" class="btn btn-dark btn-login" style="margin-top:4px;"><span class="spinner"></span><span class="btn-label">Masuk sebagai Admin</span></button>
+      </form>
+
+      <p id="login-error" style="color:#b91c1c; font-size:12px; margin-top:12px;"></p>
+    </div>
+  </section>
+
+  <!-- MAIN APP -->
+  <div id="app-frame" class="app-frame hidden">
+    <header class="top-nav">
+      <div class="brand">
+        <div class="brand-icon">FBI</div>
+        <div>
+          <div class="brand-name">PERDIN RADAR</div>
+          <div class="brand-sub" id="session-info">Memuat sesi...</div>
+        </div>
+      </div>
+
+      <nav class="pill-nav">
+        <button type="button" class="active" data-page="radar">Radar</button>
+        <button type="button" data-page="form">Ajukan</button>
+        <button type="button" data-page="list">Daftar</button>
+        <button type="button" class="hidden" id="nav-admin" data-page="admin">Admin</button>
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" class="icon-btn" id="btn-logout" title="Keluar">⎋</button>
+      </div>
+    </header>
+
+    <div id="app-preview-banner" class="preview-banner hidden">
+      <span><strong>Mode Preview Aktif:</strong> Menggunakan data contoh sementara (belum terhubung ke Google Sheets).</span>
+    </div>
+
+    <!-- PAGE: RADAR -->
+    <section id="page-radar" style="display:flex; flex-direction:column; gap:16px;">
+      <div class="hero-row">
+        <div>
+          <div class="hero-date" id="today-label">Jumat, 18 Desember 2026</div>
+          <div class="hero-title">RESERVE YOUR JOURNEY</div>
+        </div>
+        <div class="mode-switch">
+          <button type="button" class="active" id="mode-match-btn">Radar Match</button>
+          <button type="button" id="mode-manual-btn">Manual</button>
+        </div>
+      </div>
+
+      <div class="search-panel">
+        <div class="field">
+          <label>Kota Asal</label>
+          <input type="text" id="q-asal" placeholder="Contoh: JAKARTA" />
+        </div>
+        <div class="field">
+          <label>Kota Tujuan</label>
+          <input type="text" id="q-tujuan" placeholder="Contoh: SURABAYA" />
+        </div>
+        <div class="field">
+          <label>Tanggal Berangkat</label>
+          <input type="date" id="q-tanggal" />
+        </div>
+        <button type="button" class="btn btn-primary" id="btn-search-radar">Cari Perdin</button>
+      </div>
+
+      <div class="filter-pills" id="radar-filter-pills">
+        <button type="button" class="filter-pill active" data-filter="ALL">Semua</button>
+        <button type="button" class="filter-pill" data-filter="PESAWAT">Pesawat</button>
+        <button type="button" class="filter-pill" data-filter="KERETA API">Kereta Api</button>
+        <button type="button" class="filter-pill" data-filter="TRAVEL">Travel</button>
+        <button type="button" class="filter-pill" data-filter="MATCH_ONLY">Hanya Barengan</button>
+      </div>
+
+      <div class="content-grid">
+        <div class="panel-card">
+          <div class="panel-header">
+            <div class="panel-title">Daftar Perjalanan & Pencocokan</div>
+            <span id="radar-count" style="font-size:12px; color:var(--muted); font-weight:600;">0 perjalanan</span>
+          </div>
+          <div id="radar-ticket-list" class="ticket-list"></div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-header">
+            <div class="panel-title">Live Itinerary Preview</div>
+            <span style="color:var(--muted); font-weight:800;">•••</span>
+          </div>
+          <div id="itinerary-timeline" class="timeline"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE: FORM PENGAJUAN -->
+    <section id="page-form" class="hidden" style="display:flex; flex-direction:column; gap:16px;">
+      <div class="hero-row">
+        <div>
+          <div class="hero-date">Pengajuan Baru</div>
+          <div class="hero-title">FORM PERJALANAN DINAS</div>
+        </div>
+      </div>
+
+      <div id="live-match-box" class="match-alert hidden">
+        <strong id="live-match-title">Rekan Sekota & Setanggal Ditemukan!</strong>
+        <div id="live-match-list" class="match-list"></div>
+      </div>
+
+      <form id="form-perdin" class="panel-card">
+        <div class="grid-form">
+          <div class="field"><label>NIK</label><input type="text" id="f-nik" required /></div>
+          <div class="field"><label>Nama Lengkap</label><input type="text" id="f-nama" required /></div>
+          <div class="field"><label>Email</label><input type="email" id="f-email" required /></div>
+          <div class="field"><label>No Perdin</label><input type="text" id="f-noperdin" placeholder="BTH.20261200001" /></div>
+          <div class="field"><label>Kota Asal</label><input type="text" id="f-asal" placeholder="JAKARTA" required /></div>
+          <div class="field"><label>Kota Tujuan (Kunci Match)</label><input type="text" id="f-tujuan" placeholder="SURABAYA" required /></div>
+          <div class="field"><label>Tanggal Berangkat</label><input type="date" id="f-tgl-berangkat" required /></div>
+          <div class="field"><label>Waktu Berangkat</label><input type="time" id="f-jam-berangkat" value="08:00" /></div>
+          <div class="field"><label>Tanggal Pulang</label><input type="date" id="f-tgl-pulang" required /></div>
+          <div class="field"><label>Waktu Pulang</label><input type="time" id="f-jam-pulang" value="17:00" /></div>
+          <div class="field">
+            <label>Transportasi</label>
+            <select id="f-transportasi">
+              <option value="PESAWAT">PESAWAT</option>
+              <option value="KERETA API">KERETA API</option>
+              <option value="TRAVEL">TRAVEL</option>
+              <option value="PESAWAT DAN KAPAL LAUT">PESAWAT DAN KAPAL LAUT</option>
+              <option value="EMPLOYEE">EMPLOYEE</option>
+            </select>
+          </div>
+          <div class="field"><label>Hotel</label><input type="text" id="f-hotel" placeholder="Nama hotel" /></div>
+          <div class="field">
+            <label>Cost Center</label>
+            <select id="f-costcenter">
+              <option value="F3002800">F3002800</option>
+              <option value="F3002045">F3002045</option>
+            </select>
+          </div>
+          <div class="field"><label>Bagasi</label><input type="text" id="f-bagasi" placeholder="Contoh: 20 KG" /></div>
+          <div class="field" style="grid-column:1 / -1;"><label>Kebutuhan / Agenda</label><textarea id="f-kebutuhan" rows="2" required></textarea></div>
+          <div class="field" style="grid-column:1 / -1;"><label>Catatan (Note)</label><input type="text" id="f-note" /></div>
+        </div>
+        <div style="display:flex; gap:10px; margin-top:6px;">
+          <button type="submit" class="btn btn-dark">Kirim Pengajuan</button>
+          <button type="reset" class="btn btn-outline">Reset</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- PAGE: DAFTAR PERDIN -->
+    <section id="page-list" class="hidden" style="display:flex; flex-direction:column; gap:16px;">
+      <div class="hero-row">
+        <div>
+          <div class="hero-date">Arsip & Status</div>
+          <div class="hero-title">DAFTAR PERJALANAN</div>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-header" style="flex-wrap:wrap;">
+          <div class="panel-title">Tabel Lengkap Pengajuan Perdin</div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <input type="text" id="search-input" placeholder="Cari kota / nama / NIK..." style="padding:8px 12px; border-radius:999px; border:1px solid var(--border); background:var(--surface-soft); font-size:12px;" />
+            <input type="date" id="filter-date" style="padding:8px 12px; border-radius:999px; border:1px solid var(--border); background:var(--surface-soft); font-size:12px;" />
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>No Perdin</th>
+                <th>NIK / Nama</th>
+                <th>Rute</th>
+                <th>Berangkat</th>
+                <th>Transportasi</th>
+                <th>Rekan Sama</th>
+                <th>Approval</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="perdin-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE: ADMIN -->
+    <section id="page-admin" class="hidden" style="display:flex; flex-direction:column; gap:16px;">
+      <div class="hero-row">
+        <div>
+          <div class="hero-date">Khusus Administrator</div>
+          <div class="hero-title">MANAJEMEN USER</div>
+        </div>
+      </div>
+
+      <form id="form-create-user" class="panel-card">
+        <div class="panel-title">Tambah / Update Akun Karyawan</div>
+        <div class="grid-form">
+          <div class="field"><label>NIK</label><input type="text" id="u-nik" required /></div>
+          <div class="field"><label>Password Login</label><input type="text" id="u-pass" required /></div>
+          <div class="field"><label>Nama</label><input type="text" id="u-nama" required /></div>
+          <div class="field"><label>Email</label><input type="email" id="u-email" required /></div>
+          <div class="field"><label>Cost Center</label><input type="text" id="u-cc" value="F3002800" /></div>
+        </div>
+        <div><button type="submit" class="btn btn-dark">Simpan User</button></div>
+      </form>
+
+      <div class="panel-card table-wrap">
+        <div class="panel-title">Daftar Akun User</div>
+        <table>
+          <thead>
+            <tr><th>NIK</th><th>Nama</th><th>Email</th><th>Cost Center</th><th>Aksi</th></tr>
+          </thead>
+          <tbody id="users-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- MODAL REKAN BARENGAN + OPSI 1 HOTEL BERSAMA -->
+  <div id="match-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3 id="modal-title" style="font-size:16px;">Rekan Satu Kota & Tanggal</h3>
+        <button type="button" class="btn btn-outline btn-sm" id="btn-close-modal">Tutup</button>
+      </div>
+      <div id="modal-body" class="match-list"></div>
+      <div id="modal-shared-hotel-box" class="hidden" style="margin-top:16px; padding-top:14px; border-top:1px solid var(--border);">
+        <div style="font-size:12px; font-weight:700; margin-bottom:8px; color:var(--text);">Opsi 1 Hotel Bersama</div>
+        <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;" id="shared-hotel-chips"></div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <input type="text" id="shared-hotel-input" placeholder="Ketik atau pilih nama hotel bersama..." style="flex:1; min-width:180px; padding:9px 12px; border-radius:12px; border:1px solid var(--border); background:var(--surface-soft); font-size:13px; color:var(--text);" />
+          <button type="button" class="btn btn-primary" id="btn-apply-shared-hotel">Terapkan 1 Hotel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DETAIL & APPROVAL PERDIN -->
+  <div id="detail-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <h3 id="detail-modal-title" style="font-size:16px;">Detail Pengajuan Perdin</h3>
+        <button type="button" class="btn btn-outline btn-sm" id="btn-close-detail-modal">Tutup</button>
+      </div>
+      <div id="detail-modal-body" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:10px; font-size:13px;"></div>
+      <div id="detail-approval-box" style="margin-top:16px; padding-top:14px; border-top:1px solid var(--border);">
+        <div style="font-size:12px; font-weight:700; margin-bottom:10px; color:var(--text);">Ubah Status Approval & Aksi</div>
+        <div class="grid-form" style="grid-template-columns:1fr 1fr; gap:10px;">
+          <div class="field">
+            <label>Approval Status</label>
+            <select id="d-approval-status">
+              <option value="Approval 1">Approval 1</option>
+              <option value="Approval 2">Approval 2</option>
+              <option value="Accounting">Accounting</option>
+              <option value="Tiketing">Tiketing</option>
+              <option value="Issued">Issued</option>
+              <option value="Cancel">Cancel</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Status Perdin</label>
+            <select id="d-status">
+              <option value="OPEN">OPEN</option>
+              <option value="DONE">DONE</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; justify-content:space-between; align-items:center; margin-top:14px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-danger btn-sm" id="btn-delete-detail">Hapus Pengajuan</button>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn btn-outline btn-sm" id="btn-cancel-detail">Batal</button>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-save-detail">Simpan Perubahan</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast"></div>
+
+  </div><!-- /app-root -->
+
+  <script>
+    // KONFIGURASI APLIKASI
+    // UBAH IS_PREVIEW KE false JIKA AKAN DI-DEPLOY KE BLOGGER
+    const IS_PREVIEW = false; // Set default true untuk Canvas
+    const GAS_URL = "https://script.google.com/macros/s/AKfycby6Qx5mYBBWCZKCfan6UJo35d36tMROOKMAhAzu172Ol3X5tuL9P0BawABW-eEmRgl7_Q/exec";
+
+    // Safely attach PWA Manifest
+    const manifestObj = {
+      name: "Perdin Radar FBI",
+      short_name: "PerdinFBI",
+      start_url: ".",
+      display: "standalone",
+      background_color: "#f6f9fc",
+      theme_color: "#0f172a"
+    };
+    let manifestEl = document.getElementById("pwa-manifest");
+    if (!manifestEl) {
+      manifestEl = document.createElement("link");
+      manifestEl.id = "pwa-manifest";
+      manifestEl.rel = "manifest";
+      document.head.appendChild(manifestEl);
+    }
+    manifestEl.href = "data:application/manifest+json," + encodeURIComponent(JSON.stringify(manifestObj));
+
+    // State
+    let currentToken = null;
+    let currentSession = null;
+    let requests = [];
+    let users = [];
+    let activeFilter = "ALL";
+    let activeGroupKey = null;
+    let activeDetailId = null;
+
+    // Preview dummy data (maks 2 per koleksi)
+    let previewRequests = IS_PREVIEW ? [
+      {
+        id: "prev-1",
+        noPerdin: "BTH.20261200010",
+        nik: "140412",
+        nama: "AG DWI HANDOKO",
+        email: "ag.dwi.handoko@gmail.com",
+        kotaAsal: "JAKARTA",
+        tujuan: "SURABAYA",
+        tanggalBerangkat: "2026-12-22",
+        waktuBerangkat: "08:00",
+        tanggalPulang: "2026-12-24",
+        waktuPulang: "17:00",
+        transportasi: "PESAWAT",
+        hotel: "Hotel Santika Gubeng",
+        costCenter: "F3002800",
+        bagasi: "20 KG",
+        kebutuhan: "Ceklis equipment & chiller store Surabaya",
+        note: "",
+        approvalStatus: "Issued",
+        status: "DONE",
+        matchKey: "2026-12-22|SURABAYA"
+      },
+      {
+        id: "prev-2",
+        noPerdin: "BTH.20261200011",
+        nik: "159533",
+        nama: "RIZKI AGUM SUHARTARTO",
+        email: "rizkiagum77@gmail.com",
+        kotaAsal: "JAKARTA",
+        tujuan: "SURABAYA",
+        tanggalBerangkat: "2026-12-22",
+        waktuBerangkat: "09:30",
+        tanggalPulang: "2026-12-24",
+        waktuPulang: "18:00",
+        transportasi: "PESAWAT",
+        hotel: "RedDoorz Gubeng",
+        costCenter: "F3002800",
+        bagasi: "20 KG",
+        kebutuhan: "Instalasi filter RO & pengecekan HVAC",
+        note: "",
+        approvalStatus: "Tiketing",
+        status: "OPEN",
+        matchKey: "2026-12-22|SURABAYA"
+      }
+    ] : [];
+
+    let previewUsers = IS_PREVIEW ? [
+      { id: "140412", nik: "140412", password: "edudigital", nama: "AG DWI HANDOKO", email: "ag.dwi.handoko@gmail.com", costCenter: "F3002800" }
+    ] : [];
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.remove("show"), 2600);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "").replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function normalizeMatchKey(tgl, kota) {
+      const cleanDate = String(tgl || "").trim();
+      const cleanCity = String(kota || "").trim().toUpperCase().replace(/\s+/g, " ");
+      return cleanDate && cleanCity ? `${cleanDate}|${cleanCity}` : "";
+    }
+
+    if (IS_PREVIEW) {
+      document.getElementById("login-preview-box").classList.remove("hidden");
+      document.getElementById("app-preview-banner").classList.remove("hidden");
+      document.getElementById("login-nik").value = "140412";
+      document.getElementById("login-user-pass").value = "edudigital";
+    } else {
+      restoreSession();
+    }
+
+    // API GOOGLE APPS SCRIPT
+    async function api(action, data = {}) {
+      if (GAS_URL.includes("URL_DEPLOY_GAS_ANDA")) throw new Error("GAS_URL belum diisi. Isi dengan URL Web App hasil deploy.");
+      let json;
+      try {
+        const res = await fetch(GAS_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action, token: currentToken, ...data })
+        });
+        json = await res.json();
+      } catch (e) {
+        throw new Error("Tidak dapat terhubung ke server. Periksa koneksi dan GAS_URL.");
+      }
+      if (!json.ok) {
+        if (json.code === "SESSION_EXPIRED") { doLogoutUI(); throw new Error("Sesi berakhir, silakan login kembali."); }
+        throw new Error(json.message || "Terjadi kesalahan.");
+      }
+      return json;
+    }
+
+    function saveSession(token, session) { try { localStorage.setItem("perdin_sess", JSON.stringify({ token, session })); } catch (e) {} }
+    function clearSession() { try { localStorage.removeItem("perdin_sess"); } catch (e) {} }
+
+    async function restoreSession() {
+      let saved = null;
+      try { saved = JSON.parse(localStorage.getItem("perdin_sess") || "null"); } catch (e) {}
+      if (!saved || !saved.token) return;
+      currentToken = saved.token;
+      try {
+        const r = await api("session");
+        currentSession = r.session;
+        enterApp();
+      } catch (e) { currentToken = null; clearSession(); }
+    }
+
+    function doLogoutUI() {
+      currentSession = null; currentToken = null; clearSession();
+      document.getElementById("app-frame").classList.add("hidden");
+      document.getElementById("login-view").classList.remove("hidden");
+      document.getElementById("login-user-pass").value = "";
+      document.getElementById("login-admin-pass").value = "";
+      document.querySelectorAll(".eye-btn").forEach((b) => setEye(b, false));
+    }
+
+    function enterApp() {
+      document.getElementById("login-view").classList.add("hidden");
+      document.getElementById("app-frame").classList.remove("hidden");
+      const isAdmin = currentSession.role === "admin";
+      document.getElementById("nav-admin").classList.toggle("hidden", !isAdmin);
+      document.getElementById("detail-approval-box").classList.toggle("hidden", !isAdmin);
+      document.getElementById("session-info").textContent = isAdmin
+        ? `ADMIN • ${currentSession.email}`
+        : `${currentSession.nama} (${currentSession.nik})`;
+
+      if (!isAdmin) {
+        document.getElementById("f-nik").value = currentSession.nik || "";
+        document.getElementById("f-nama").value = currentSession.nama || "";
+        document.getElementById("f-email").value = currentSession.email || "";
+      }
+      loadData();
+    }
+
+    async function loadData() {
+      if (IS_PREVIEW) {
+        requests = [...previewRequests];
+        users = [...previewUsers];
+        renderAll();
+        return;
+      }
+      try {
+        const r = await api("getData");
+        requests = r.requests || [];
+        users = r.users || [];
+        renderAll();
+      } catch (err) { showToast(err.message); }
+    }
+
+    function getMatchesFor(item) {
+      const key = item.matchKey || normalizeMatchKey(item.tanggalBerangkat, item.tujuan);
+      if (!key) return [];
+      return requests.filter((r) => (r.matchKey || normalizeMatchKey(r.tanggalBerangkat, r.tujuan)) === key && r.id !== item.id);
+    }
+
+    function renderAll() {
+      renderRadar();
+      renderTimeline();
+      renderRequestsTable();
+      renderUsersTable();
+      checkLiveFormMatch();
+    }
+
+    function renderRadar() {
+      const asalQ = document.getElementById("q-asal").value.trim().toUpperCase();
+      const tujuanQ = document.getElementById("q-tujuan").value.trim().toUpperCase();
+      const tglQ = document.getElementById("q-tanggal").value;
+
+      const filtered = requests.filter((r) => {
+        if (asalQ && !String(r.kotaAsal || "").toUpperCase().includes(asalQ)) return false;
+        if (tujuanQ && !String(r.tujuan || "").toUpperCase().includes(tujuanQ)) return false;
+        if (tglQ && r.tanggalBerangkat !== tglQ) return false;
+        if (activeFilter === "MATCH_ONLY") return getMatchesFor(r).length > 0;
+        if (activeFilter !== "ALL") return String(r.transportasi || "").toUpperCase().includes(activeFilter);
+        return true;
+      });
+
+      document.getElementById("radar-count").textContent = `${filtered.length} perjalanan`;
+      const container = document.getElementById("radar-ticket-list");
+      if (!filtered.length) {
+        container.innerHTML = `<div class="empty-state">Tidak ada perjalanan yang sesuai filter.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map((r) => {
+        const matches = getMatchesFor(r);
+        const key = r.matchKey || normalizeMatchKey(r.tanggalBerangkat, r.tujuan);
+        const icon = String(r.transportasi || "").includes("KERETA") ? "🚆" : String(r.transportasi || "").includes("TRAVEL") ? "🚐" : "✈";
+        const badge = matches.length
+          ? `<span class="badge badge-match" onclick="window.__openGroupModal('${encodeURIComponent(key)}')">+${matches.length} Rekan Barengan</span>`
+          : `<span style="font-size:11px; color:var(--muted);">Solo</span>`;
+        const rekanBtn = matches.length
+          ? `<button type="button" class="btn-rekan" onclick="window.__openGroupModal('${encodeURIComponent(key)}')">Lihat Rekan →</button>`
+          : `<button type="button" class="btn btn-outline btn-sm" onclick="window.__openDetailModal('${r.id}')">Detail</button>`;
+
+        return `
+          <div class="ticket-card">
+            <div class="ticket-meta">
+              <span>${escapeHtml(r.tanggalBerangkat)} • ${escapeHtml(r.noPerdin || "DRAFT")}</span>
+              <span>${escapeHtml(r.approvalStatus || "Pending")}</span>
+            </div>
+            <div class="ticket-body">
+              <div class="transport-badge">${icon}</div>
+              <div>
+                <div class="time-main">${escapeHtml(r.waktuBerangkat || "08:00")}</div>
+                <div class="city-sub">${escapeHtml(r.kotaAsal || "-")}</div>
+              </div>
+              <div class="route-line">
+                <div class="route-label">${escapeHtml(r.transportasi || "PESAWAT")}</div>
+                <div class="route-bar">${icon}</div>
+                <div class="route-user">${escapeHtml(r.nama)}</div>
+              </div>
+              <div>
+                <div class="time-main">${escapeHtml(r.waktuPulang || "17:00")}</div>
+                <div class="city-sub">${escapeHtml(r.tujuan || "-")}</div>
+              </div>
+              <div class="ticket-actions">
+                ${badge}
+                ${rekanBtn}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderTimeline() {
+      const container = document.getElementById("itinerary-timeline");
+      const groupsMap = new Map();
+      for (const r of requests) {
+        const key = r.matchKey || normalizeMatchKey(r.tanggalBerangkat, r.tujuan);
+        if (!key) continue;
+        if (!groupsMap.has(key)) groupsMap.set(key, []);
+        groupsMap.get(key).push(r);
+      }
+
+      const items = [];
+      for (const [key, list] of groupsMap.entries()) {
+        if (list.length >= 2) {
+          const [tgl, kota] = key.split("|");
+          items.push({
+            title: `${tgl} — BARENGAN ${kota} (${list.length} Orang)`,
+            sub: list.map((x) => x.nama).join(", ")
+          });
+        }
+      }
+      for (const r of requests.slice(0, 4)) {
+        items.push({
+          title: `${r.tanggalBerangkat} — ${r.tujuan}`,
+          sub: `${r.hotel || "Belum ada hotel"} • ${r.waktuBerangkat || "08:00"}`
+        });
+      }
+
+      if (!items.length) {
+        container.innerHTML = `<div class="empty-state">Belum ada agenda perjalanan.</div>`;
+        return;
+      }
+
+      container.innerHTML = items.map((it) => `
+        <div class="timeline-item">
+          <div class="timeline-dot">✓</div>
+          <div class="timeline-title">${escapeHtml(it.title)}</div>
+          <div class="timeline-sub">${escapeHtml(it.sub)}</div>
+        </div>
+      `).join("");
+    }
+
+    // MODAL REKAN BARENGAN + OPSI 1 HOTEL BERSAMA
+    window.__openGroupModal = (encodedKey) => {
+      const key = decodeURIComponent(encodedKey);
+      activeGroupKey = key;
+      const [tgl, kota] = key.split("|");
+      const members = requests.filter((r) => (r.matchKey || normalizeMatchKey(r.tanggalBerangkat, r.tujuan)) === key);
+      document.getElementById("modal-title").textContent = `Rekan Satu Kota & Tanggal: ${kota} (${tgl})`;
+      document.getElementById("modal-body").innerHTML = members.map((m) => `
+        <div class="match-item">
+          <strong>${escapeHtml(m.nama)}</strong> <span style="color:var(--muted);">(${escapeHtml(m.nik)})</span>
+          <div style="margin-top:6px;">Transportasi: <strong>${escapeHtml(m.transportasi || "-")}</strong> · Jam: ${escapeHtml(m.waktuBerangkat || "-")}</div>
+          <div style="color:var(--muted); margin-top:2px;">Hotel: <strong>${escapeHtml(m.hotel || "-")}</strong></div>
+          <div style="color:var(--muted); margin-top:2px;">${escapeHtml(m.kebutuhan || "")}</div>
+        </div>
+      `).join("");
+
+      const sharedBox = document.getElementById("modal-shared-hotel-box");
+      if (members.length >= 2 && currentSession && currentSession.role === "admin") {
+        sharedBox.classList.remove("hidden");
+        const uniqueHotels = Array.from(new Set(members.map((m) => String(m.hotel || "").trim()).filter(Boolean)));
+        const chips = document.getElementById("shared-hotel-chips");
+        chips.innerHTML = uniqueHotels.map((h) =>
+          `<button type="button" class="filter-pill" onclick="document.getElementById('shared-hotel-input').value='${escapeHtml(h).replace(/'/g, "\\'")}'">🏨 ${escapeHtml(h)}</button>`
+        ).join("");
+        document.getElementById("shared-hotel-input").value = uniqueHotels[0] || "";
+      } else {
+        sharedBox.classList.add("hidden");
+      }
+
+      document.getElementById("match-modal").classList.add("open");
+    };
+
+    document.getElementById("btn-apply-shared-hotel").addEventListener("click", async () => {
+      if (!activeGroupKey) return;
+      const newHotel = document.getElementById("shared-hotel-input").value.trim();
+      if (!newHotel) { showToast("Masukkan nama hotel bersama terlebih dahulu."); return; }
+
+      const members = requests.filter((r) => (r.matchKey || normalizeMatchKey(r.tanggalBerangkat, r.tujuan)) === activeGroupKey);
+      if (IS_PREVIEW) {
+        const ids = new Set(members.map((m) => m.id));
+        previewRequests = previewRequests.map((r) => ids.has(r.id) ? { ...r, hotel: newHotel } : r);
+        showToast(`Hotel disatukan ke "${newHotel}" untuk ${members.length} rekan.`);
+        await loadData();
+        return window.__openGroupModal(encodeURIComponent(activeGroupKey));
+      }
+
+      try { await api("setHotel", { ids: members.map((m) => m.id), hotel: newHotel }); } catch (err) { return showToast(err.message); }
+      showToast(`Hotel disatukan ke "${newHotel}" untuk ${members.length} rekan.`);
+      await loadData();
+      window.__openGroupModal(encodeURIComponent(activeGroupKey));
+    });
+
+    document.getElementById("btn-close-modal").addEventListener("click", () => {
+      document.getElementById("match-modal").classList.remove("open");
+    });
+
+    // MODAL DETAIL & APPROVAL
+    window.__openDetailModal = (id) => {
+      const r = requests.find((x) => x.id === id);
+      if (!r) return;
+      activeDetailId = id;
+      document.getElementById("detail-modal-title").textContent = `Detail Perdin — ${r.noPerdin || "DRAFT"}`;
+      document.getElementById("detail-modal-body").innerHTML = `
+        <div class="match-item"><div style="font-size:11px;color:var(--muted);">Karyawan</div><strong>${escapeHtml(r.nama)}</strong><div style="color:var(--muted);">${escapeHtml(r.nik)} • ${escapeHtml(r.email || "-")}</div></div>
+        <div class="match-item"><div style="font-size:11px;color:var(--muted);">Rute</div><strong>${escapeHtml(r.kotaAsal || "-")} → ${escapeHtml(r.tujuan || "-")}</strong><div style="color:var(--muted);">${escapeHtml(r.transportasi || "-")}</div></div>
+        <div class="match-item"><div style="font-size:11px;color:var(--muted);">Berangkat</div><strong>${escapeHtml(r.tanggalBerangkat || "-")}</strong><div style="color:var(--muted);">Jam ${escapeHtml(r.waktuBerangkat || "-")}</div></div>
+        <div class="match-item"><div style="font-size:11px;color:var(--muted);">Pulang</div><strong>${escapeHtml(r.tanggalPulang || "-")}</strong><div style="color:var(--muted);">Jam ${escapeHtml(r.waktuPulang || "-")}</div></div>
+        <div class="match-item"><div style="font-size:11px;color:var(--muted);">Hotel & Cost Center</div><strong>${escapeHtml(r.hotel || "-")}</strong><div style="color:var(--muted);">CC: ${escapeHtml(r.costCenter || "-")} • Bagasi: ${escapeHtml(r.bagasi || "-")}</div></div>
+        <div class="match-item"><div style="font-size:11px;color:var(--muted);">Kebutuhan / Note</div><div>${escapeHtml(r.kebutuhan || "-")}</div><div style="color:var(--muted);margin-top:4px;">${escapeHtml(r.note || "")}</div></div>
+      `;
+      document.getElementById("d-approval-status").value = r.approvalStatus || "Approval 1";
+      document.getElementById("d-status").value = r.status || "OPEN";
+      document.getElementById("detail-modal").classList.add("open");
+    };
+
+    document.getElementById("btn-close-detail-modal").addEventListener("click", () => {
+      document.getElementById("detail-modal").classList.remove("open");
+    });
+    document.getElementById("btn-cancel-detail").addEventListener("click", () => {
+      document.getElementById("detail-modal").classList.remove("open");
+    });
+
+    document.getElementById("btn-save-detail").addEventListener("click", async () => {
+      if (!activeDetailId) return;
+      const approvalStatus = document.getElementById("d-approval-status").value;
+      const status = document.getElementById("d-status").value;
+      if (IS_PREVIEW) {
+        previewRequests = previewRequests.map((r) => r.id === activeDetailId ? { ...r, approvalStatus, status } : r);
+        showToast(`Status diperbarui menjadi ${approvalStatus} (${status}).`);
+        document.getElementById("detail-modal").classList.remove("open");
+        return loadData();
+      }
+      try { await api("updateRequest", { id: activeDetailId, approvalStatus, status }); } catch (err) { return showToast(err.message); }
+      showToast(`Status diperbarui menjadi ${approvalStatus} (${status}).`);
+      document.getElementById("detail-modal").classList.remove("open");
+      loadData();
+    });
+
+    document.getElementById("btn-delete-detail").addEventListener("click", async () => {
+      if (!activeDetailId) return;
+      if (IS_PREVIEW) {
+        previewRequests = previewRequests.filter((r) => r.id !== activeDetailId);
+        showToast("Pengajuan dihapus dari mode preview.");
+        document.getElementById("detail-modal").classList.remove("open");
+        return loadData();
+      }
+      try { await api("deleteRequest", { id: activeDetailId }); } catch (err) { return showToast(err.message); }
+      showToast("Pengajuan dihapus.");
+      document.getElementById("detail-modal").classList.remove("open");
+      loadData();
+    });
+
+    function checkLiveFormMatch() {
+      const kota = document.getElementById("f-tujuan").value;
+      const tgl = document.getElementById("f-tgl-berangkat").value;
+      const key = normalizeMatchKey(tgl, kota);
+      const box = document.getElementById("live-match-box");
+      if (!key) { box.classList.add("hidden"); return; }
+
+      const matches = requests.filter((r) => (r.matchKey || normalizeMatchKey(r.tanggalBerangkat, r.tujuan)) === key);
+      if (!matches.length) { box.classList.add("hidden"); return; }
+
+      box.classList.remove("hidden");
+      document.getElementById("live-match-title").textContent =
+        `Ditemukan ${matches.length} rekan berangkat ke ${kota.toUpperCase()} pada ${tgl}:`;
+      document.getElementById("live-match-list").innerHTML = matches.map((m) => `
+        <div class="match-item">
+          <strong>${escapeHtml(m.nama)}</strong> (${escapeHtml(m.nik)})
+          <div style="color:var(--muted);">${escapeHtml(m.transportasi || "-")} · Jam ${escapeHtml(m.waktuBerangkat || "-")} · ${escapeHtml(m.hotel || "-")}</div>
+        </div>
+      `).join("");
+    }
+
+    document.getElementById("f-tujuan").addEventListener("input", checkLiveFormMatch);
+    document.getElementById("f-tgl-berangkat").addEventListener("change", checkLiveFormMatch);
+
+    function renderRequestsTable() {
+      const q = document.getElementById("search-input").value.trim().toLowerCase();
+      const d = document.getElementById("filter-date").value;
+      const filtered = requests.filter((r) => {
+        const matchText = !q || [r.noPerdin, r.nik, r.nama, r.tujuan, r.kotaAsal].some((v) => String(v || "").toLowerCase().includes(q));
+        const matchDate = !d || r.tanggalBerangkat === d;
+        return matchText && matchDate;
+      });
+
+      const tbody = document.getElementById("perdin-tbody");
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="8" class="empty-state">Belum ada data pengajuan.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((r) => {
+        const matches = getMatchesFor(r);
+        const key = r.matchKey || normalizeMatchKey(r.tanggalBerangkat, r.tujuan);
+        const matchBadge = matches.length
+          ? `<span class="badge badge-match" onclick="event.stopPropagation(); window.__openGroupModal('${encodeURIComponent(key)}')">+${matches.length} Rekan</span>`
+          : `<span style="color:var(--muted); font-size:12px;">-</span>`;
+
+        const statusBadge = r.approvalStatus === "Issued"
+          ? `<span class="badge badge-ok">Issued</span>`
+          : r.approvalStatus === "Cancel"
+          ? `<span class="badge badge-cancel">Cancel</span>`
+          : `<span class="badge badge-warn">${escapeHtml(r.approvalStatus || "Pending")}</span>`;
+
+        const actionBtn = `<button type="button" class="btn btn-outline btn-sm" onclick="event.stopPropagation(); window.__openDetailModal('${r.id}')">Detail / Aksi</button>`;
+
+        return `
+          <tr class="clickable-row" onclick="window.__openDetailModal('${r.id}')">
+            <td>${escapeHtml(r.noPerdin || "-")}</td>
+            <td><strong>${escapeHtml(r.nama)}</strong><br><span style="font-size:11px;color:var(--muted);">${escapeHtml(r.nik)}</span></td>
+            <td>${escapeHtml(r.kotaAsal || "-")} → <strong>${escapeHtml(r.tujuan)}</strong></td>
+            <td>${escapeHtml(r.tanggalBerangkat)} ${escapeHtml(r.waktuBerangkat || "")}</td>
+            <td>${escapeHtml(r.transportasi || "-")}</td>
+            <td>${matchBadge}</td>
+            <td>${statusBadge}</td>
+            <td>${actionBtn}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderUsersTable() {
+      const tbody = document.getElementById("users-tbody");
+      if (!users.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="empty-state">Belum ada akun user.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = users.map((u) => `
+        <tr>
+          <td>${escapeHtml(u.nik)}</td>
+          <td>${escapeHtml(u.nama)}</td>
+          <td>${escapeHtml(u.email)}</td>
+          <td>${escapeHtml(u.costCenter || "-")}</td>
+          <td><button type="button" class="btn btn-danger btn-sm" onclick="window.__deleteUser('${u.id}')">Hapus</button></td>
+        </tr>
+      `).join("");
+    }
+
+    window.__deleteUser = async (id) => {
+      if (IS_PREVIEW) {
+        previewUsers = previewUsers.filter((u) => u.id !== id);
+        showToast("User dihapus dari preview.");
+        return loadData();
+      }
+      try { await api("deleteUser", { nik: id }); } catch (err) { return showToast(err.message); }
+      showToast("User dihapus.");
+      loadData();
+    };
+
+    // SUBMIT PERDIN
+    document.getElementById("form-perdin").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const tujuan = document.getElementById("f-tujuan").value.trim().toUpperCase();
+      const tanggalBerangkat = document.getElementById("f-tgl-berangkat").value;
+      const payload = {
+        nik: document.getElementById("f-nik").value.trim(),
+        nama: document.getElementById("f-nama").value.trim().toUpperCase(),
+        email: document.getElementById("f-email").value.trim().toLowerCase(),
+        noPerdin: document.getElementById("f-noperdin").value.trim(),
+        kotaAsal: document.getElementById("f-asal").value.trim().toUpperCase(),
+        tujuan,
+        tanggalBerangkat,
+        waktuBerangkat: document.getElementById("f-jam-berangkat").value,
+        tanggalPulang: document.getElementById("f-tgl-pulang").value,
+        waktuPulang: document.getElementById("f-jam-pulang").value,
+        transportasi: document.getElementById("f-transportasi").value,
+        hotel: document.getElementById("f-hotel").value.trim(),
+        costCenter: document.getElementById("f-costcenter").value,
+        bagasi: document.getElementById("f-bagasi").value.trim(),
+        kebutuhan: document.getElementById("f-kebutuhan").value.trim(),
+        note: document.getElementById("f-note").value.trim(),
+        approvalStatus: "Approval 1",
+        status: "OPEN",
+        matchKey: normalizeMatchKey(tanggalBerangkat, tujuan),
+        createdAt: new Date().toISOString()
+      };
+      if (IS_PREVIEW) {
+        previewRequests.unshift({ id: "prev-" + Date.now(), ...payload });
+        showToast("Pengajuan tersimpan di mode preview.");
+        switchPage("list");
+        return loadData();
+      }
+      try { await api("addRequest", { payload }); } catch (err) { return showToast(err.message); }
+      showToast("Pengajuan berhasil dikirim.");
+      switchPage("list");
+      loadData();
+    });
+
+    // SUBMIT CREATE USER
+    document.getElementById("form-create-user").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const nik = document.getElementById("u-nik").value.trim();
+      const userData = {
+        nik,
+        password: document.getElementById("u-pass").value,
+        nama: document.getElementById("u-nama").value.trim().toUpperCase(),
+        email: document.getElementById("u-email").value.trim().toLowerCase(),
+        costCenter: document.getElementById("u-cc").value.trim().toUpperCase(),
+        role: "user"
+      };
+      if (IS_PREVIEW) {
+        previewUsers = [...previewUsers.filter((x) => x.nik !== nik), { id: nik, ...userData }];
+        e.target.reset();
+        showToast("User disimpan di mode preview.");
+        return loadData();
+      }
+      try { await api("saveUser", { user: userData }); } catch (err) { return showToast(err.message); }
+      e.target.reset();
+      showToast("User disimpan ke Google Sheets.");
+      loadData();
+    });
+
+    // LOGIN TABS & HANDLERS
+    const tabUser = document.getElementById("tab-user-login");
+    const tabAdmin = document.getElementById("tab-admin-login");
+    const formUserLogin = document.getElementById("form-user-login");
+    const formAdminLogin = document.getElementById("form-admin-login");
+
+    tabUser.addEventListener("click", () => {
+      tabUser.classList.add("active"); tabAdmin.classList.remove("active");
+      formUserLogin.classList.remove("hidden"); formAdminLogin.classList.add("hidden");
+    });
+    tabAdmin.addEventListener("click", () => {
+      tabAdmin.classList.add("active"); tabUser.classList.remove("active");
+      formAdminLogin.classList.remove("hidden"); formUserLogin.classList.add("hidden");
+    });
+
+    // IKON MATA PASSWORD
+    const EYE_ON = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+    const EYE_OFF = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 20C5 20 1 12 1 12a18.5 18.5 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+
+    function setEye(btn, visible) {
+      const input = document.getElementById(btn.dataset.target);
+      input.type = visible ? "text" : "password";
+      btn.innerHTML = visible ? EYE_OFF : EYE_ON;
+      const label = visible ? "Sembunyikan password" : "Tampilkan password";
+      btn.title = label; btn.setAttribute("aria-label", label);
+    }
+    document.querySelectorAll(".eye-btn").forEach((btn) => {
+      setEye(btn, false);
+      btn.addEventListener("click", () => setEye(btn, document.getElementById(btn.dataset.target).type === "password"));
+    });
+
+    // LOADING LOGIN
+    function setLoginLoading(btn, on) {
+      btn.disabled = on;
+      btn.classList.toggle("is-loading", on);
+      btn.querySelector(".btn-label").textContent = on ? "Memproses..." : btn.dataset.label;
+    }
+    document.getElementById("btn-user-login").dataset.label = "Masuk sebagai User";
+    document.getElementById("btn-admin-login").dataset.label = "Masuk sebagai Admin";
+
+    async function doLogin(kind, btn, id, pass) {
+      const errEl = document.getElementById("login-error");
+      errEl.textContent = "";
+      setLoginLoading(btn, true);
+      try {
+        if (IS_PREVIEW) {
+          await new Promise((r) => setTimeout(r, 900));
+          if (kind === "user") {
+            const found = previewUsers.find((u) => u.nik === id && u.password === pass);
+            if (!found) throw new Error("NIK atau password preview tidak valid.");
+            currentSession = { role: "user", ...found };
+          } else {
+            const okId = id.toLowerCase() === "admin" || id.toLowerCase() === "admin@perusahaan.com";
+            if (!okId || pass !== "edudigital") throw new Error("Username atau password admin preview tidak valid.");
+            currentSession = { role: "admin", nik: "ADMIN", nama: id, email: id };
+          }
+        } else {
+          const r = await api("login", { type: kind, id, password: pass });
+          currentToken = r.token;
+          currentSession = r.session;
+          saveSession(r.token, r.session);
+        }
+        enterApp();
+      } catch (err) {
+        errEl.textContent = err.message;
+      } finally {
+        setLoginLoading(btn, false);
+      }
+    }
+
+    formUserLogin.addEventListener("submit", (e) => {
+      e.preventDefault();
+      doLogin("user", document.getElementById("btn-user-login"),
+        document.getElementById("login-nik").value.trim(),
+        document.getElementById("login-user-pass").value);
+    });
+
+    formAdminLogin.addEventListener("submit", (e) => {
+      e.preventDefault();
+      doLogin("admin", document.getElementById("btn-admin-login"),
+        document.getElementById("login-admin-email").value.trim(),
+        document.getElementById("login-admin-pass").value);
+    });
+
+    document.getElementById("btn-logout").addEventListener("click", async () => {
+      if (!IS_PREVIEW && currentToken) { try { await api("logout"); } catch (e) {} }
+      doLogoutUI();
+    });
+
+    // NAVIGATION & FILTERS
+    function switchPage(page) {
+      for (const id of ["radar", "form", "list", "admin"]) {
+        document.getElementById("page-" + id).classList.toggle("hidden", id !== page);
+      }
+      document.querySelectorAll(".pill-nav button").forEach((b) => b.classList.toggle("active", b.dataset.page === page));
+    }
+
+    document.querySelectorAll(".pill-nav button").forEach((btn) => {
+      btn.addEventListener("click", () => switchPage(btn.dataset.page));
+    });
+
+    document.querySelectorAll("#radar-filter-pills .filter-pill").forEach((pill) => {
+      pill.addEventListener("click", () => {
+        document.querySelectorAll("#radar-filter-pills .filter-pill").forEach((p) => p.classList.remove("active"));
+        pill.classList.add("active");
+        activeFilter = pill.dataset.filter;
+        renderRadar();
+      });
+    });
+
+    document.getElementById("btn-search-radar").addEventListener("click", renderRadar);
+    document.getElementById("search-input").addEventListener("input", renderRequestsTable);
+    document.getElementById("filter-date").addEventListener("change", renderRequestsTable);
+  </script>
+</body>
+</html>
