@@ -1010,6 +1010,7 @@
         <button type="button" class="btn btn-outline btn-sm" id="btn-close-detail-modal">Tutup</button>
       </div>
       <div id="detail-modal-body" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:10px; font-size:13px;"></div>
+      <div id="detail-files-box" class="hidden" style="margin-top:12px;"></div>
       <div id="detail-approval-box" style="margin-top:16px; padding-top:14px; border-top:1px solid var(--border);">
         <div style="font-size:12px; font-weight:700; margin-bottom:10px; color:var(--text);">Ubah Status Approval & Aksi</div>
         <div class="grid-form" style="grid-template-columns:1fr 1fr; gap:10px;">
@@ -1031,6 +1032,12 @@
               <option value="DONE">DONE</option>
             </select>
           </div>
+        </div>
+        <div id="d-upload-box" class="hidden" style="margin-top:14px; padding:12px 14px; border:1px dashed #94a3b8; border-radius:14px; background:var(--surface-soft);">
+          <div style="font-size:12px; font-weight:700; margin-bottom:2px;">Upload Tiket / Bukti Issued</div>
+          <div style="font-size:11px; color:var(--muted); margin-bottom:8px;">Format JPG atau PDF, maksimal 5 MB per file (boleh pilih beberapa file). File diupload saat klik Simpan Perubahan.</div>
+          <input type="file" id="d-files" accept=".jpg,.jpeg,.pdf,image/jpeg,application/pdf" multiple style="font-size:12px; width:100%;" />
+          <div id="d-upload-err" style="color:#b91c1c; font-size:12px; margin-top:6px;"></div>
         </div>
         <div style="display:flex; gap:8px; justify-content:space-between; align-items:center; margin-top:14px; flex-wrap:wrap;">
           <button type="button" class="btn btn-danger btn-sm" id="btn-delete-detail">Hapus Pengajuan</button>
@@ -1440,6 +1447,10 @@
       `;
       document.getElementById("d-approval-status").value = r.approvalStatus || "Approval 1";
       document.getElementById("d-status").value = r.status || "OPEN";
+      document.getElementById("d-files").value = "";
+      document.getElementById("d-upload-err").textContent = "";
+      updateUploadBox();
+      renderDetailFiles(r);
       document.getElementById("detail-modal").classList.add("open");
     };
 
@@ -1450,20 +1461,105 @@
       document.getElementById("detail-modal").classList.remove("open");
     });
 
+    // UPLOAD LAMPIRAN (JPG / PDF) SAAT STATUS ISSUED
+    const MAX_FILE_BYTES = 5 * 1024 * 1024;
+    const MAX_TOTAL_BYTES = 15 * 1024 * 1024;
+
+    function updateUploadBox() {
+      const issued = document.getElementById("d-approval-status").value === "Issued";
+      document.getElementById("d-upload-box").classList.toggle("hidden", !issued);
+    }
+    document.getElementById("d-approval-status").addEventListener("change", updateUploadBox);
+
+    function validateFiles(files) {
+      if (files.length > 5) return "Maksimal 5 file per upload.";
+      let total = 0;
+      for (const f of files) {
+        const ext = f.name.split(".").pop().toLowerCase();
+        const typeOk = !f.type || f.type === "image/jpeg" || f.type === "application/pdf";
+        if (!["jpg", "jpeg", "pdf"].includes(ext) || !typeOk) return `"${f.name}" bukan file JPG atau PDF.`;
+        if (f.size > MAX_FILE_BYTES) return `"${f.name}" lebih dari 5 MB.`;
+        total += f.size;
+      }
+      if (total > MAX_TOTAL_BYTES) return "Total ukuran file melebihi 15 MB.";
+      return "";
+    }
+
+    function readFileB64(file) {
+      return new Promise((resolve, reject) => {
+        const fr = new FileReader();
+        fr.onload = () => resolve(String(fr.result).split(",")[1] || "");
+        fr.onerror = () => reject(new Error("Gagal membaca file " + file.name));
+        fr.readAsDataURL(file);
+      });
+    }
+
+    function renderDetailFiles(r) {
+      const box = document.getElementById("detail-files-box");
+      const list = Array.isArray(r.lampiran) ? r.lampiran : [];
+      if (!list.length) { box.classList.add("hidden"); box.innerHTML = ""; return; }
+      const isAdmin = currentSession && currentSession.role === "admin";
+      box.innerHTML = `<div style="font-size:12px; font-weight:700; margin-bottom:8px;">Lampiran Tiket (${list.length})</div>` + list.map((f) => {
+        const icon = String(f.type || "").includes("pdf") ? "\uD83D\uDCC4" : "\uD83D\uDDBC";
+        const safe = /^(https:|blob:)/.test(String(f.url || ""));
+        const name = `${icon} ${escapeHtml(f.name)}`;
+        const link = safe
+          ? `<a href="${escapeHtml(f.url)}" target="_blank" rel="noopener" style="color:var(--primary); font-weight:600; font-size:13px; text-decoration:none; word-break:break-all;">${name}</a>`
+          : `<span style="font-size:13px;">${name}</span>`;
+        const del = isAdmin ? `<button type="button" class="btn btn-danger btn-sm" onclick="window.__deleteFile('${escapeHtml(f.id)}')">Hapus</button>` : "";
+        return `<div class="match-item" style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px;">${link}${del}</div>`;
+      }).join("");
+      box.classList.remove("hidden");
+    }
+
+    window.__deleteFile = async (fileId) => {
+      if (!activeDetailId || !confirm("Hapus lampiran ini?")) return;
+      try {
+        if (IS_PREVIEW) {
+          previewRequests = previewRequests.map((r) => r.id === activeDetailId ? { ...r, lampiran: (r.lampiran || []).filter((f) => f.id !== fileId) } : r);
+        } else {
+          await api("deleteFile", { id: activeDetailId, fileId });
+        }
+        showToast("Lampiran dihapus.");
+        await loadData();
+        window.__openDetailModal(activeDetailId);
+      } catch (err) { showToast(err.message); }
+    };
+
     document.getElementById("btn-save-detail").addEventListener("click", async () => {
       if (!activeDetailId) return;
+      const btn = document.getElementById("btn-save-detail");
+      const errEl = document.getElementById("d-upload-err");
       const approvalStatus = document.getElementById("d-approval-status").value;
       const status = document.getElementById("d-status").value;
-      if (IS_PREVIEW) {
-        previewRequests = previewRequests.map((r) => r.id === activeDetailId ? { ...r, approvalStatus, status } : r);
-        showToast(`Status diperbarui menjadi ${approvalStatus} (${status}).`);
+      const files = approvalStatus === "Issued" ? Array.from(document.getElementById("d-files").files) : [];
+      errEl.textContent = "";
+      const bad = validateFiles(files);
+      if (bad) { errEl.textContent = bad; return; }
+
+      btn.disabled = true; btn.textContent = "Menyimpan...";
+      try {
+        if (IS_PREVIEW) {
+          const added = files.map((f, i) => ({ id: "pf-" + Date.now() + "-" + i, name: f.name, type: f.type || "application/octet-stream", url: URL.createObjectURL(f) }));
+          previewRequests = previewRequests.map((r) => r.id === activeDetailId ? { ...r, approvalStatus, status, lampiran: [...(r.lampiran || []), ...added] } : r);
+        } else {
+          if (files.length) {
+            const payload = [];
+            for (const f of files) {
+              payload.push({ name: f.name, data: await readFileB64(f) });
+            }
+            await api("uploadFiles", { id: activeDetailId, files: payload });
+          }
+          await api("updateRequest", { id: activeDetailId, approvalStatus, status });
+        }
+        showToast(files.length ? `Status diperbarui dan ${files.length} file diupload.` : `Status diperbarui menjadi ${approvalStatus} (${status}).`);
         document.getElementById("detail-modal").classList.remove("open");
-        return loadData();
+        loadData();
+      } catch (err) {
+        errEl.textContent = err.message;
+      } finally {
+        btn.disabled = false; btn.textContent = "Simpan Perubahan";
       }
-      try { await api("updateRequest", { id: activeDetailId, approvalStatus, status }); } catch (err) { return showToast(err.message); }
-      showToast(`Status diperbarui menjadi ${approvalStatus} (${status}).`);
-      document.getElementById("detail-modal").classList.remove("open");
-      loadData();
     });
 
     document.getElementById("btn-delete-detail").addEventListener("click", async () => {
