@@ -1108,8 +1108,8 @@
         bagasi: "20 KG",
         kebutuhan: "Ceklis equipment & chiller store Surabaya",
         note: "",
-        approvalStatus: "Issued",
-        status: "DONE",
+        approvalStatus: "Tiketing",
+        status: "OPEN",
         matchKey: "2026-12-22|SURABAYA"
       },
       {
@@ -1447,6 +1447,13 @@
       `;
       document.getElementById("d-approval-status").value = r.approvalStatus || "Approval 1";
       document.getElementById("d-status").value = r.status || "OPEN";
+      const isAdminUser = currentSession && currentSession.role === "admin";
+      const ownReq = currentSession && String(r.nik) === String(currentSession.nik);
+      const userCanEdit = ownReq && ["Approval 1", "Approval 2", "Accounting", "Tiketing"].includes(r.approvalStatus || "Approval 1");
+      document.getElementById("detail-approval-box").classList.toggle("hidden", !(isAdminUser || userCanEdit));
+      document.querySelectorAll("#d-approval-status option").forEach((o) => { o.disabled = !isAdminUser && (o.value === "Issued" || o.value === "Cancel"); });
+      document.getElementById("d-status").disabled = !isAdminUser;
+      document.getElementById("btn-delete-detail").classList.toggle("hidden", !isAdminUser);
       document.getElementById("d-files").value = "";
       document.getElementById("d-upload-err").textContent = "";
       updateUploadBox();
@@ -1531,7 +1538,9 @@
       const btn = document.getElementById("btn-save-detail");
       const errEl = document.getElementById("d-upload-err");
       const approvalStatus = document.getElementById("d-approval-status").value;
-      const status = document.getElementById("d-status").value;
+      const isAdminUser = currentSession && currentSession.role === "admin";
+      const cur = requests.find((x) => x.id === activeDetailId) || {};
+      const status = isAdminUser ? document.getElementById("d-status").value : (cur.status || "OPEN");
       const files = approvalStatus === "Issued" ? Array.from(document.getElementById("d-files").files) : [];
       errEl.textContent = "";
       const bad = validateFiles(files);
